@@ -9,10 +9,11 @@ if (-not (Test-Path (Join-Path $environment 'Scripts/python.exe'))) {
     if ($LASTEXITCODE -ne 0) { throw 'Could not create the build environment.' }
 }
 $python = Join-Path $environment 'Scripts/python.exe'
-& $python -m pip install 'pyinstaller==6.22.3'
-if ($LASTEXITCODE -ne 0) { throw 'Could not install PyInstaller.' }
-& $python -m PyInstaller --noconfirm --clean --onefile --noconsole --name Stockroom `
+& $python -m pip install -r (Join-Path $project 'requirements-desktop.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Could not install desktop dependencies.' }
+& $python -m PyInstaller --noconfirm --clean --onefile --noconsole --name StockroomDesktop `
+    --collect-all webview --collect-all pythonnet --collect-all clr_loader --hidden-import clr `
     --add-data "$project/static;static" --distpath $distribution --workpath $build `
-    --specpath $build (Join-Path $project 'app.py')
+    --specpath $build (Join-Path $project 'desktop.py')
 if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed.' }
-Write-Host "Desktop application created in $distribution"
+Write-Host "Desktop application created in $distribution/StockroomDesktop.exe"

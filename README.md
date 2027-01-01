@@ -4,11 +4,11 @@ Stockroom is a local desktop-friendly web application for inventory, checkout, i
 
 ## Windows desktop application
 
-The standalone `Stockroom.exe` build includes Python and the application files. It opens a desktop-style window using Edge or Chrome when available. The local server stops after the window has been idle or closed for approximately three minutes.
+The standalone `StockroomDesktop.exe` build includes Python and the application files. It opens a native desktop window using the Microsoft Edge WebView2 Runtime. Closing the window stops the local server. Windows needs the WebView2 Runtime installed.
 
 The executable stores its database in `%LOCALAPPDATA%\Stockroom\stockroom.sqlite3`. Back up this file when the application is closed. The Windows build is unsigned.
 
-To build the executable on 64-bit Windows with Python 3.10 or newer, run `Build Desktop.ps1` from PowerShell. It installs the pinned PyInstaller version in a local build environment and writes `dist/Stockroom.exe`. An internet connection is needed for the initial dependency download.
+To build the executable on 64-bit Windows with Python 3.10 or newer, run `Build Desktop.ps1` from PowerShell. It installs the pinned desktop dependencies in a local build environment and writes `dist/StockroomDesktop.exe`. An internet connection is needed for the initial dependency download.
 
 ## Start on Windows
 
