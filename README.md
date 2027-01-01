@@ -8,6 +8,10 @@ The standalone `StockroomDesktop.exe` build includes Python and the application 
 
 The executable stores its database in `%LOCALAPPDATA%\Stockroom\stockroom.sqlite3`. Back up this file when the application is closed. The Windows build is unsigned.
 
+The application uses a custom inventory and sales icon. A Windows shortcut can be named **Stockroom** and pointed at the executable to keep the extension out of the Desktop name. The icon is stored in `assets/stockroom.ico` and embedded during the build.
+
+The vector artwork and icon generation script are in `assets/stockroom.svg` and `assets/CreateIcon.ps1`.
+
 To build the executable on 64-bit Windows with Python 3.10 or newer, run `Build Desktop.ps1` from PowerShell. It installs the pinned desktop dependencies in a local build environment and writes `dist/StockroomDesktop.exe`. An internet connection is needed for the initial dependency download.
 
 ## Start on Windows

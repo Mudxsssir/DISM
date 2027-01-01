@@ -13,6 +13,8 @@ $python = Join-Path $environment 'Scripts/python.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Could not install desktop dependencies.' }
 & $python -m PyInstaller --noconfirm --clean --onefile --noconsole --name StockroomDesktop `
     --collect-all webview --collect-all pythonnet --collect-all clr_loader --hidden-import clr `
+    --icon (Join-Path $project 'assets/stockroom.ico') `
+    --add-data "$project/assets/stockroom.ico;assets" `
     --add-data "$project/static;static" --distpath $distribution --workpath $build `
     --specpath $build (Join-Path $project 'desktop.py')
 if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed.' }

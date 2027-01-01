@@ -25,6 +25,7 @@ def main():
                 min_size=(800, 560),
             )
             webview.start(gui="edgechromium", private_mode=False,
+                          icon=str(app.RESOURCE_ROOT / "assets" / "stockroom.ico"),
                           storage_path=str(app.DB.parent / "webview"))
         finally:
             server.shutdown()
