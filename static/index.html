@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stockroom · Inventory & Sales</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="print.css" media="print">
+  <script src="local-store.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside>
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M4 9 16 3l12 6-12 6L4 9Zm0 7 12 6 12-6M4 23l12 6 12-6" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></span><div>Stockroom<small>INVENTORY SYSTEM</small></div></div>
+    <div class="navlabel">WORKSPACE</div>
+    <nav id="nav">
+      <button data-page="dashboard" class="selected" aria-current="page"><span class="navicon" data-icon="dashboard"></span><span>Dashboard</span></button>
+      <button data-page="inventory"><span class="navicon" data-icon="box"></span><span>Inventory</span></button>
+      <button data-page="billing"><span class="navicon" data-icon="plus"></span><span>New sale</span></button>
+      <button data-page="sales"><span class="navicon" data-icon="history"></span><span>Sales history</span></button>
+      <button data-page="reports"><span class="navicon" data-icon="chart"></span><span>Reports</span></button>
+    </nav>
+    <div class="sidefoot"><span class="dot"></span><div>Local workspace<small>Stockroom workspace</small></div></div>
+  </aside>
+  <main>
+    <header><span>Stockroom / <strong id="crumb">Dashboard</strong></span><span id="today"></span></header>
+    <section id="content" aria-live="polite"></section>
+  </main>
+  <dialog id="modal"></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

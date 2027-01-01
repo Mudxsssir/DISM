@@ -1,0 +1,6 @@
+@media print {
+  body{display:block;background:white;color:black}
+  aside,main,#toast,.actions{display:none!important}
+  dialog[open]{position:static;display:block;width:100%;border:0;box-shadow:none;margin:0;padding:0}
+  dialog::backdrop{background:transparent}
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Stockroom browser checks</title>
+<body><pre id="result">RUNNING</pre><iframe id="app" title="Test workspace"></iframe>
+<script>
+const frame=document.querySelector('#app'), result=document.querySelector('#result');
+frame.style.cssText='border:0;width:'+ (new URLSearchParams(location.search).get('width')||'1200')+'px;height:800px';
+const checks=[];
+const assert=(value,message)=>{if(!value)throw Error(message);checks.push(message)};
+const sleep=()=>new Promise(r=>setTimeout(r,40));
+async function wait(fn,message){for(let i=0;i<100;i++){if(fn())return;await sleep()}throw Error('Timed out: '+message)}
+frame.onload=async()=>{
+ try{
+  const doc=frame.contentDocument, win=frame.contentWindow;
+  const q=s=>doc.querySelector(s), click=s=>{const el=q(s);if(!el)throw Error('Missing '+s);el.click()};
+  const visible=s=>!!q(s);
+  const fill=(s,v)=>{const el=q(s);if(!el)throw Error('Missing '+s);el.value=v;el.dispatchEvent(new win.Event('input',{bubbles:true}))};
+  const change=(s,v)=>{q(s).value=v;q(s).dispatchEvent(new win.Event('change',{bubbles:true}))};
+  await wait(()=>visible('.cards'),'dashboard');
+  assert(q('h1').textContent==='Business overview','Dashboard loads');
+  assert(visible('.alertrow'),'Stock alerts render');
+  assert(doc.documentElement.scrollWidth<=win.innerWidth+1,'No page overflow at test width');
+  click('[data-edit]');assert(q('#modal').open,'Restock opens product editor');
+  click('[data-close]');assert(!q('#modal').open,'Cancel closes editor');
+  click('nav [data-page="inventory"]');
+  fill('#search','not-a-product');assert(q('#productTable').textContent.includes('No matching'),'Inventory search handles no results');
+  fill('#search','Coffee');assert(q('#productTable').textContent.includes('House Coffee'),'Inventory search finds product');
+  fill('#search','');change('#category','Beverages');
+  assert(!q('#productTable').textContent.includes('Ceramic Mug'),'Category filter works');
+  click('[data-add]');assert(q('#modal').open,'Add product opens');
+  for(const [name,value] of Object.entries({sku:'BROWSER-1',name:'Browser item',category:'Test',price:'3.25',stock:'5',threshold:'2'}))fill('[name="'+name+'"]',value);
+  q('#productForm').requestSubmit();
+  await wait(()=>!q('#modal').open,'save product');
+  assert(q('#productTable').textContent.includes('Browser item'),'Product saves and appears');
+  const row=[...doc.querySelectorAll('tr')].find(r=>r.textContent.includes('Browser item'));
+  row.querySelector('button').click();fill('[name="stock"]','7');q('#productForm').requestSubmit();
+  await wait(()=>!q('#modal').open,'edit product');
+  assert(q('#productTable').textContent.includes('7'),'Product edit saves');
+  click('[data-add]');
+  for(const [name,value] of Object.entries({sku:'BROWSER-1',name:'Duplicate',category:'Test',price:'1',stock:'1',threshold:'0'}))fill('[name="'+name+'"]',value);
+  q('#productForm').requestSubmit();
+  await wait(()=>q('#formError').textContent.length>0,'duplicate error');
+  assert(q('#formError').textContent.includes('SKU'),'Duplicate SKU shows an error');
+  click('[data-close]');
+  click('nav [data-page="billing"]');
+  const option=[...q('[name="id"]').options].find(o=>o.textContent.includes('Browser item'));
+  q('[name="id"]').value=option.value;fill('[name="qty"]','8');q('#addItem').requestSubmit();
+  assert(q('#toast').textContent.includes('Insufficient'),'Cart rejects excess quantity');
+  fill('[name="qty"]','2');q('#addItem').requestSubmit();
+  assert(q('#cartLines').textContent.includes('$6.50'),'Cart calculates total');
+  click('[data-remove]');assert(q('#cartLines').textContent.includes('Add products'),'Remove clears cart');
+  q('#addItem').requestSubmit();fill('#customer','Browser test');
+  click('nav [data-page="dashboard"]');click('nav [data-page="billing"]');
+  assert(q('#customer').value==='Browser test'&&q('#cartLines').textContent.includes('$6.50'),'Draft survives navigation');
+  click('[data-checkout]');
+  await wait(()=>q('#modal').open,'checkout receipt');
+  assert(q('#receipt').textContent.includes('$6.50'),'Receipt total matches');
+  let printed=false;win.print=()=>{printed=true};click('[data-print]');
+  assert(printed,'Print button invokes printing');click('[data-close]');
+  click('nav [data-page="billing"]');assert(q('#customer').value==='','New invoice starts with an empty customer');
+  click('nav [data-page="sales"]');
+  fill('#saleSearch','Browser test');assert(q('#saleList').textContent.includes('Browser test'),'History search finds sale');
+  click('[data-invoice]');assert(q('#modal').open,'History invoice opens');click('[data-close]');
+  click('nav [data-page="reports"]');change('#period','7');
+  assert(q('#period').value==='7'&&q('h1').textContent==='Sales reports','Report period selector works');
+  click('nav [data-page="inventory"]');
+  const edited=[...doc.querySelectorAll('tr')].find(r=>r.textContent.includes('Browser item'));
+  assert(edited.textContent.includes('5'),'Checkout deducts stock');
+  click('nav [data-page="sales"]');click('[data-edit-sale]');
+  fill('[data-line-qty]','3');fill('[data-line-price]','4.00');q('#saleEditForm').requestSubmit();
+  await wait(()=>!q('#modal').open,'edit sale');
+  assert(q('#saleList').textContent.includes('$12.00'),'Edited sale total updates');
+  click('[data-remove-sale]');assert(q('#modal').open,'Remove asks for confirmation');
+  click('[data-confirm-remove]');await wait(()=>!q('#modal').open,'remove sale');
+  click('nav [data-page="inventory"]');
+  const restored=[...doc.querySelectorAll('tr')].find(r=>r.textContent.includes('Browser item'));
+  assert(restored.textContent.includes('7'),'Removed sale restores stock');
+  result.textContent=JSON.stringify({status:'PASS',checks});
+ }catch(e){result.textContent=JSON.stringify({status:'FAIL',error:String(e),checks})}
+};
+frame.srcdoc=APP_SOURCE_PLACEHOLDER;
+</script></body></html>
